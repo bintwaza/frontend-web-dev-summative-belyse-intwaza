@@ -109,7 +109,7 @@ const actions = {
     handleSearch() {
         const query = document.getElementById('regexQueryInput').value;
         const caseInsensitive = document.getElementById('caseInsensitiveToggle').checked;
-        const flags = caseInsensitive ? 'i' : '';
+        const flags = caseInsensitive ? 'gi' : 'g';
         
         const pattern = compilePattern(query, flags);
         

@@ -4,9 +4,12 @@ export function getFilteredRecords() {
     let results = [...appState.records];
     
     if (appState.searchPattern) {
+        const re = appState.searchPattern;
         results = results.filter(rec => {
+            re.lastIndex = 0;
+            
             const searchText = `${rec.description} ${rec.category} ${rec.amount} ${rec.date}`;
-            return appState.searchPattern.test(searchText);
+            return re.test(searchText);
         });
     }
     
@@ -35,5 +38,8 @@ export function getFilteredRecords() {
 
 export function highlightMatches(text, pattern) {
     if (!pattern) return text;
+    
+    pattern.lastIndex = 0;
+    
     return text.replace(pattern, match => `<mark>${match}</mark>`);
 }
