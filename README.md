@@ -4,8 +4,8 @@
 
 ## Live Demo
 
-**GitHub Pages:** [Your-GitHub-Pages-Link-Here]
-**Repository:** [[https://github.com/bintwaza/frontend-web-dev-summative-belyse-intwaza](https://github.com/bintwaza/frontend-web-dev-summative-belyse-intwaza)]
+**Demo Video:** [https://youtu.be/BZsmzyNlvxE]
+**Github Pages:** [https://bintwaza.github.io/frontend-web-dev-summative-belyse-intwaza/]
 
 ## Overview
 
