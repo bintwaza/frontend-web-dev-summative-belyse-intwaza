@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCash - Student Finance Tracker</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <a href="#main-content" class="skiplink-anchor">Skip to main content</a>
+
+    <header class="header-banner">
+        <div class="header-inner-wrapper">
+            <div class="brand-identifier">
+                <h1>CampusCash</h1>
+            </div>
+            <nav class="navigation-primary" aria-label="Main navigation">
+                <button class="nav-trigger-btn is-active-nav" data-view="dashboard">Dashboard</button>
+                <button class="nav-trigger-btn" data-view="transactions">Transactions</button>
+                <button class="nav-trigger-btn" data-view="add">Add New Transactions</button>
+                <button class="nav-trigger-btn" data-view="settings">Settings</button>
+                <button class="nav-trigger-btn" data-view="about">About</button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="main-content-region">
+        <div role="status" aria-live="polite" class="status-announcer" id="globalStatusAnnouncer"></div>
+
+        <section class="view-container-section is-visible-view" id="view-dashboard" aria-labelledby="heading-dashboard">
+            <h2 id="heading-dashboard" class="panel-heading">Financial Overview</h2>
+            
+            <div class="metrics-grid" id="statsMetricsGrid">
+                <!-- Stats will be rendered here -->
+            </div>
+
+            <div class="panel-card">
+                <h3>Budget Monitor</h3>
+                <div class="field-wrapper">
+                    <label for="budgetCapInput" class="field-label">Set Monthly Budget Cap (RWF)</label>
+                    <input type="number" id="budgetCapInput" class="field-input" step="100" min="0">
+                </div>
+                <div role="status" aria-live="assertive" id="budgetStatusLive" style="margin-top: 1rem; font-weight: 600;"></div>
+            </div>
+        </section>
+
+        <section class="view-container-section" id="view-transactions" aria-labelledby="heading-transactions">
+            <h2 id="heading-transactions" class="panel-heading">Transaction Records</h2>
+            
+            <div class="search-regex-panel">
+                <div class="search-controls">
+                    <div class="field-wrapper" style="flex: 1; min-width: 200px;">
+                        <label for="regexQueryInput" class="field-label">Search Transactions</label>
+                        <p id="regexHelp" class="help-text" style="margin-top:.25rem;color:var(--clr-text-muted);font-size:.7rem;">
+                            Valid JavaScript regex. Toggle case-insensitive. Examples: <code>(coffee|tea)</code>, <code>\b(\w+)\s+\1\b</code>, <code>\.\d{2}\b</code>
+                            </p>
+                        <input
+                            type="text"
+                            id="regexQueryInput"
+                            class="field-input"
+                            placeholder="Search with regex (e.g. coffee|tea)"
+                            aria-describedby="regexHelp"
+                        />
+                    </div>
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="caseInsensitiveToggle" checked>
+                        <label for="caseInsensitiveToggle">Ignore case (treat A and a the same)</label>
+                    </div>
+                    <button id="clearSearchBtn" class="button-secondary">Clear</button>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <table class="records-display-table" id="transactionsTableDesktop">
+                    <thead>
+                        <tr>
+                            <th data-sort="date">Date ⇅</th>
+                            <th data-sort="description">Description ⇅</th>
+                            <th data-sort="amount">Amount (RWF) ⇅</th>
+                            <th data-sort="category">Category ⇅</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <!-- Transactions will be rendered here -->
+                    </tbody>
+                </table>
+
+                <div class="mobile-cards-container" id="transactionCardsMobile">
+                    <!-- Mobile cards will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <section class="view-container-section" id="view-add" aria-labelledby="heading-add">
+            <h2 id="heading-add" class="panel-heading">Add Transaction</h2>
+            
+            <div class="panel-card">
+                <form class="form-construct" id="transactionFormMain" novalidate>
+                    <input type="hidden" id="editingRecordId">
+                    
+                    <div class="field-wrapper">
+                        <label for="descriptionInput" class="field-label">Description *</label>
+                        <input type="text" id="descriptionInput" class="field-input" required>
+                        <span class="error-hint" id="descriptionError">Invalid format. No leading/trailing spaces.</span>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="amountInput" class="field-label">Amount (RWF) *</label>
+                        <input type="text" id="amountInput" class="field-input" required>
+                        <span class="error-hint" id="amountError">Must be a valid number (e.g., 1250.50)</span>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="categorySelect" class="field-label">Category *</label>
+                        <select id="categorySelect" class="field-select" required>
+                            <option value="">Select category...</option>
+                        </select>
+                        <span class="error-hint" id="categoryError">Please select a category</span>
+                    </div>
+
+                    <div class="field-wrapper">
+                        <label for="dateInput" class="field-label">Date *</label>
+                        <input type="text" id="dateInput" class="field-input" placeholder="YYYY-MM-DD" required>
+                        <span class="error-hint" id="dateError">Format: YYYY-MM-DD (e.g., 2025-10-14)</span>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="button-primary">Save Transaction</button>
+                        <button type="button" id="cancelEditBtn" class="button-secondary" style="display: none;">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="view-container-section" id="view-settings" aria-labelledby="heading-settings">
+            <h2 id="heading-settings" class="panel-heading">Settings & Data Management</h2>
+            
+            <div class="panel-card">
+                <h3>Categories</h3>
+                <div id="categoriesListContainer"></div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <input type="text" id="newCategoryInput" class="field-input" placeholder="New category name">
+                    <button id="addCategoryBtn" class="button-primary">Add</button>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>Currency Conversion (Base: RWF)</h3>
+                <p style="margin-bottom: 1rem; color: var(--clr-text-muted); font-size: 0.9rem;">
+                    Set exchange rates to display converted amounts in transaction table
+                </p>
+                <div class="form-construct">
+                    <div class="field-wrapper">
+                        <label for="usdRateInput" class="field-label">USD Rate (RWF per $1)</label>
+                        <input type="number" id="usdRateInput" class="field-input" step="0.01" value="1300">
+                    </div>
+                    <div class="field-wrapper">
+                        <label for="eurRateInput" class="field-label">EUR Rate (RWF per €1)</label>
+                        <input type="number" id="eurRateInput" class="field-input" step="0.01" value="1420">
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3>Import / Export</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button id="exportJsonBtn" class="button-primary">Export JSON</button>
+                    <label class="button-secondary" style="cursor: pointer;">
+                        Import JSON
+                        <input type="file" id="importJsonInput" accept=".json" style="display: none;">
+                    </label>
+                    <button id="clearAllDataBtn" class="button-danger">Clear All Data</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="view-container-section" id="view-about" aria-labelledby="heading-about">
+            <h2 id="heading-about" class="panel-heading">About CampusCash</h2>
+            
+            <div class="panel-card">
+                <p style="margin-bottom: 1rem;">
+                    <strong>CampusCash</strong> is a student finance tracking application built for managing daily expenses in Rwanda. Track your spending across categories, search with regex patterns, and monitor your budget in real-time.
+                </p>
+                
+                <h3 style="margin-top: 2rem;">Key Features</h3>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 2;">
+                    <li>Inline row editing for quick updates</li>
+                    <li>Advanced regex search with pattern highlighting</li>
+                    <li>7-day spending trend visualization</li>
+                    <li>Real-time currency conversion (USD, EUR)</li>
+                    <li>Budget monitoring with alerts</li>
+                    <li>Full keyboard accessibility</li>
+                    <li>Mobile-responsive design</li>
+                </ul>
+
+                <h3 style="margin-top: 2rem;">Contact</h3>
+                <p style="margin-top: 0.5rem;">
+                    <strong>Developer:</strong> Belyse Intwaza <br>
+                    <strong>GitHub:</strong> <a href="https://github.com/intwaza" style="color: var(--clr-accent);">github.com/intwaza</a><br>
+                    <strong>Email:</strong> <a href="mailto:b.intwaza@alustudent.com"style="color: var(--clr-accent);">b.intwaza@alustudent.com</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer-region">
+        <p>&copy; 2025 CampusCash. Built by Belyse Intwaza.</p>
+    </footer>
+
+    <script type="module" src="scripts/app.js"></script>
+</body>
+</html>

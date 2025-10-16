@@ -1,0 +1,155 @@
+[
+    {
+      "id": "txn_1729001234001",
+      "description": "Moto to campus",
+      "amount": 500,
+      "category": "Moto",
+      "date": "2025-10-10",
+      "createdAt": "2025-10-10T08:30:00.000Z",
+      "updatedAt": "2025-10-10T08:30:00.000Z"
+    },
+    {
+      "id": "txn_1729001234002",
+      "description": "Data Science textbook textbook",
+      "amount": 25000,
+      "category": "Textbooks",
+      "date": "2025-10-08",
+      "createdAt": "2025-10-08T14:20:00.000Z",
+      "updatedAt": "2025-10-08T14:20:00.000Z"
+    },
+    {
+      "id": "txn_1729001234003",
+      "description": "Ikawa at Bourbon Coffee",
+      "amount": 2500,
+      "category": "Cafeteria",
+      "date": "2025-10-14",
+      "createdAt": "2025-10-14T09:15:00.000Z",
+      "updatedAt": "2025-10-14T09:15:00.000Z"
+    },
+    {
+      "id": "txn_1729001234004",
+      "description": "Movie at Century Cinema",
+      "amount": 5000,
+      "category": "Entertainment",
+      "date": "2025-10-12",
+      "createdAt": "2025-10-12T19:45:00.000Z",
+      "updatedAt": "2025-10-12T19:45:00.000Z"
+    },
+    {
+      "id": "txn_1729001234005",
+      "description": "Semester tuition payment",
+      "amount": 450000,
+      "category": "Tuition",
+      "date": "2025-09-15",
+      "createdAt": "2025-09-15T10:00:00.000Z",
+      "updatedAt": "2025-09-15T10:00:00.000Z"
+    },
+    {
+      "id": "txn_1729001234006",
+      "description": "Lunch at cafeteria kiosk",
+      "amount": 3500,
+      "category": "Cafeteria",
+      "date": "2025-10-13",
+      "createdAt": "2025-10-13T12:30:00.000Z",
+      "updatedAt": "2025-10-13T12:30:00.000Z"
+    },
+    {
+      "id": "txn_1729001234007",
+      "description": "notebook and pen",
+      "amount": 1500,
+      "category": "Textbooks",
+      "date": "2025-10-05",
+      "createdAt": "2025-10-05T11:20:00.000Z",
+      "updatedAt": "2025-10-05T11:20:00.000Z"
+    },
+    {
+      "id": "txn_1729001234008",
+      "description": "Moto to Kimironko market",
+      "amount": 800,
+      "category": "Moto",
+      "date": "2025-10-11",
+      "createdAt": "2025-10-11T15:15:00.000Z",
+      "updatedAt": "2025-10-11T15:15:00.000Z"
+    },
+    {
+      "id": "txn_1729001234009",
+      "description": "Netflix subscription",
+      "amount": 12000,
+      "category": "Entertainment",
+      "date": "2025-10-01",
+      "createdAt": "2025-10-01T00:01:00.000Z",
+      "updatedAt": "2025-10-01T00:01:00.000Z"
+    },
+    {
+      "id": "txn_1729001234010",
+      "description": "Gym membership Amahoro",
+      "amount": 15000,
+      "category": "Other",
+      "date": "2025-10-01",
+      "createdAt": "2025-10-01T07:00:00.000Z",
+      "updatedAt": "2025-10-01T07:00:00.000Z"
+    },
+    {
+      "id": "txn_1729001234011",
+      "description": "Brochettes and chips",
+      "amount": 4500,
+      "category": "Cafeteria",
+      "date": "2025-10-09",
+      "createdAt": "2025-10-09T20:30:00.000Z",
+      "updatedAt": "2025-10-09T20:30:00.000Z"
+    },
+    {
+      "id": "txn_1729001234012",
+      "description": "Programming textbook-Python edition",
+      "amount": 18000,
+      "category": "Textbooks",
+      "date": "2025-09-28",
+      "createdAt": "2025-09-28T13:45:00.000Z",
+      "updatedAt": "2025-09-28T13:45:00.000Z"
+    },
+    {
+      "id": "txn_1729001234013",
+      "description": "Late night coffee and samosa",
+      "amount": 2000,
+      "category": "Cafeteria",
+      "date": "2025-10-15",
+      "createdAt": "2025-10-15T23:15:00.000Z",
+      "updatedAt": "2025-10-15T23:15:00.000Z"
+    },
+    {
+      "id": "txn_1729001234014",
+      "description": "Concert at Kigali Arena",
+      "amount": 20000,
+      "category": "Entertainment",
+      "date": "2025-10-06",
+      "createdAt": "2025-10-06T18:00:00.000Z",
+      "updatedAt": "2025-10-06T18:00:00.000Z"
+    },
+    {
+      "id": "txn_1729001234015",
+      "description": "Library card renewal fee",
+      "amount": 5000,
+      "category": "Tuition",
+      "date": "2025-10-02",
+      "createdAt": "2025-10-02T08:30:00.000Z",
+      "updatedAt": "2025-10-02T08:30:00.000Z"
+    },
+    {
+      "id": "txn_1729001234016",
+      "description": "Phone airtime MTN",
+      "amount": 3000,
+      "category": "Other",
+      "date": "2025-10-07",
+      "createdAt": "2025-10-07T16:00:00.000Z",
+      "updatedAt": "2025-10-07T16:00:00.000Z"
+    },
+    {
+      "id": "txn_1729001234017",
+      "description": "Tea at campus canteen",
+      "amount": 500,
+      "category": "Cafeteria",
+      "date": "2025-10-16",
+      "createdAt": "2025-10-16T10:00:00.000Z",
+      "updatedAt": "2025-10-16T10:00:00.000Z"
+    }
+]

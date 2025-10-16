@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCash - Validation Tests</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #4ade80, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .test-section h2 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .pattern-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4ade80;
+        }
+
+        .test-case {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .test-input {
+            font-family: 'Courier New', monospace;
+            color: #e0e0e0;
+        }
+
+        .test-expected {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .test-result {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .pass {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border: 1px solid #4ade80;
+        }
+
+        .fail {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(251, 191, 36, 0.1));
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .summary h2 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button {
+            background: #4ade80;
+            color: #1a1a2e;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(74, 222, 128, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .test-case {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Regex Validation Test Suite</h1>
+
+        <div id="testResultsContainer"></div>
+
+        <div class="summary" id="testSummary">
+            <h2>Test Summary</h2>
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalTests">0</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="passedTests">0</div>
+                    <div class="stat-label">Passed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="failedTests">0</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+            <button onclick="runAllTests()">🔄 Re-run Tests</button>
+        </div>
+    </div>
+
+    <script type="module">
+        const rules = {
+            description: /^\S(?:.*\S)?$/,
+            amount: /^(0|[1-9]\d*)(\.\d{1,2})?$/,
+            date: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
+            category: /^[A-Za-z]+(?:[ -][A-Za-z]+)*$/,
+            duplicateWords: /\b(\w+)\s+\1\b/i,
+            hasCents: /\.\d{2}\b/,
+            beverage: /(coffee|tea|juice|soda|ikawa)/i
+        };
+
+        const regexTestCases = {
+            description: {
+                title: "Description Validation",
+                pattern: "/^\\S(?:.*\\S)?$/",
+                explanation: "No leading/trailing spaces, allows internal spaces",
+                tests: [
+                    { input: "Valid description", expected: true },
+                    { input: "Moto to campus", expected: true },
+                    { input: "A", expected: true },
+                    { input: " Leading space", expected: false },
+                    { input: "Trailing space ", expected: false },
+                    { input: "  Both sides  ", expected: false },
+                    { input: "", expected: false },
+                    { input: "Multiple  internal  spaces", expected: true },
+                    { input: "Special chars @#$%", expected: true },
+                    { input: "Numbers 123 allowed", expected: true }
+                ]
+            },
+            amount: {
+                title: "Amount Validation (RWF)",
+                pattern: "/^(0|[1-9]\\d*)(\\.\\d{1,2})?$/",
+                explanation: "Valid currency format with up to 2 decimal places",
+                tests: [
+                    { input: "0", expected: true },
+                    { input: "500", expected: true },
+                    { input: "2500", expected: true },
+                    { input: "25000.50", expected: true },
+                    { input: "450000", expected: true },
+                    { input: "01", expected: false },
+                    { input: "10.500", expected: false },
+                    { input: "-500", expected: false },
+                    { input: "500.", expected: false },
+                    { input: ".50", expected: false },
+                    { input: "500.5.5", expected: false },
+                    { input: "abc", expected: false },
+                    { input: "5,000", expected: false }
+                ]
+            },
+            date: {
+                title: "Date Validation",
+                pattern: "/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/",
+                explanation: "YYYY-MM-DD format validation",
+                tests: [
+                    { input: "2025-10-15", expected: true },
+                    { input: "2025-01-01", expected: true },
+                    { input: "2025-12-31", expected: true },
+                    { input: "2024-02-29", expected: true },
+                    { input: "2025-00-15", expected: false },
+                    { input: "2025-13-15", expected: false },
+                    { input: "2025-10-00", expected: false },
+                    { input: "2025-10-32", expected: false },
+                    { input: "25-10-15", expected: false },
+                    { input: "2025/10/15", expected: false },
+                    { input: "15-10-2025", expected: false },
+                    { input: "2025-1-5", expected: false }
+                ]
+            },
+            category: {
+                title: "Category Validation",
+                pattern: "/^[A-Za-z]+(?:[ -][A-Za-z]+)*$/",
+                explanation: "Letters only, with optional spaces or hyphens between words",
+                tests: [
+                    { input: "Moto", expected: true },
+                    { input: "Textbooks", expected: true },
+                    { input: "Student Affairs", expected: true },
+                    { input: "Course-Materials", expected: true },
+                    { input: "Health-and-Wellness", expected: true },
+                    { input: "Moto123", expected: false },
+                    { input: "Food ", expected: false },
+                    { input: " Food", expected: false },
+                    { input: "Food@Home", expected: false },
+                    { input: "Food--Books", expected: false },
+                    { input: "Food  Books", expected: false },
+                    { input: "123", expected: false }
+                ]
+            },
+            duplicateWords: {
+                title: "Duplicate Words Detection (ADVANCED - Back-reference)",
+                pattern: "/\\b(\\w+)\\s+\\1\\b/i",
+                explanation: "Detects repeated words using back-reference \\1",
+                tests: [
+                    { input: "textbook textbook here", expected: true },
+                    { input: "The the big issue", expected: true },
+                    { input: "Coffee coffee break", expected: true },
+                    { input: "Normal description", expected: false },
+                    { input: "Coffee and coffee", expected: false },
+                    { input: "Book book book", expected: true },
+                    { input: "very very important", expected: true },
+                    { input: "Testing test", expected: false },
+                    { input: "is is working", expected: true },
+                    { input: "No duplicates here", expected: false }
+                ]
+            },
+            hasCents: {
+                title: "Has Cents Pattern",
+                pattern: "/\\.\\d{2}\\b/",
+                explanation: "Detects amounts with exactly 2 decimal places",
+                tests: [
+                    { input: "10.50", expected: true },
+                    { input: "Price is 15.99", expected: true },
+                    { input: "Cost: 100.00", expected: true },
+                    { input: "10", expected: false },
+                    { input: "10.5", expected: false },
+                    { input: "10.500", expected: false },
+                    { input: "Free", expected: false },
+                    { input: "45.75 total", expected: true },
+                    { input: "2.99 and 3.50", expected: true }
+                ]
+            },
+            beverage: {
+                title: "Beverage Keywords",
+                pattern: "/(coffee|tea|juice|soda|ikawa)/i",
+                explanation: "Detects beverage-related keywords (case-insensitive, includes Kinyarwanda 'ikawa')",
+                tests: [
+                    { input: "Morning coffee", expected: true },
+                    { input: "Green tea", expected: true },
+                    { input: "Orange juice", expected: true },
+                    { input: "Soda pop", expected: true },
+                    { input: "Ikawa at Bourbon", expected: true },
+                    { input: "COFFEE BREAK", expected: true },
+                    { input: "Pizza lunch", expected: false },
+                    { input: "Water bottle", expected: false },
+                    { input: "Breakfast", expected: false },
+                    { input: "Coffee and tea", expected: true }
+                ]
+            }
+        };
+
+        function runSingleTest(pattern, input, expected) {
+            const result = pattern.test(input);
+            return result === expected;
+        }
+
+        function displayTestResults(testCategory, testData) {
+            const section = document.createElement('div');
+            section.className = 'test-section';
+            
+            section.innerHTML = `
+                <h2>${testData.title}</h2>
+                <div class="pattern-display">
+                    <strong>Pattern:</strong> ${testData.pattern}<br>
+                    <strong>Purpose:</strong> ${testData.explanation}
+                </div>
+            `;
+
+            testData.tests.forEach(test => {
+                const passed = runSingleTest(rules[testCategory], test.input, test.expected);
+                
+                const testCase = document.createElement('div');
+                testCase.className = 'test-case';
+                testCase.innerHTML = `
+                    <div class="test-input">"${test.input || '(empty)'}"</div>
+                    <div class="test-expected">Expected: ${test.expected ? 'PASS' : 'FAIL'}</div>
+                    <div class="test-result ${passed ? 'pass' : 'fail'}">
+                        ${passed ? '✓ PASS' : '✗ FAIL'}
+                    </div>
+                `;
+                section.appendChild(testCase);
+            });
+
+            return section;
+        }
+
+        window.runAllTests = function() {
+            const container = document.getElementById('testResultsContainer');
+            container.innerHTML = '';
+
+            let totalTestCount = 0;
+            let passedTestCount = 0;
+
+            Object.keys(regexTestCases).forEach(category => {
+                const testData = regexTestCases[category];
+                const section = displayTestResults(category, testData);
+                container.appendChild(section);
+
+                testData.tests.forEach(test => {
+                    totalTestCount++;
+                    const passed = runSingleTest(rules[category], test.input, test.expected);
+                    if (passed) passedTestCount++;
+                });
+            });
+
+            const failedTestCount = totalTestCount - passedTestCount;
+            const successRate = ((passedTestCount / totalTestCount) * 100).toFixed(1);
+
+            document.getElementById('totalTests').textContent = totalTestCount;
+            document.getElementById('passedTests').textContent = passedTestCount;
+            document.getElementById('failedTests').textContent = failedTestCount;
+            document.getElementById('successRate').textContent = successRate + '%';
+
+            console.log(`Test Results: ${passedTestCount}/${totalTestCount} passed (${successRate}%)`);
+        }
+
+        window.addEventListener('DOMContentLoaded', runAllTests);
+    </script>
+</body>
+</html>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #4ade80, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .test-section h2 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .pattern-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 1rem;
+            border-left: 4px solid #4ade80;
+        }
+
+        .test-case {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .test-input {
+            font-family: 'Courier New', monospace;
+            color: #e0e0e0;
+        }
+
+        .test-expected {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .test-result {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .pass {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border: 1px solid #4ade80;
+        }
+
+        .fail {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(251, 191, 36, 0.1));
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .summary h2 {
+            color: #4ade80;
+            margin-bottom: 1rem;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button {
+            background: #4ade80;
+            color: #1a1a2e;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            background: #22c55e;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(74, 222, 128, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .test-case {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Regex Validation Test Suite</h1>
+
+        <div id="testResultsContainer"></div>
+
+        <div class="summary" id="testSummary">
+            <h2>Test Summary</h2>
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalTests">0</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="passedTests">0</div>
+                    <div class="stat-label">Passed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="failedTests">0</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+            <button onclick="runAllTests()">🔄 Re-run Tests</button>
+        </div>
+    </div>
+
+    <script>
+        // Validation patterns from main app
+        const ValidationPatterns = {
+            description: /^\S(?:.*\S)?$/,
+            amount: /^(0|[1-9]\d*)(\.\d{1,2})?$/,
+            date: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
+            category: /^[A-Za-z]+(?:[ -][A-Za-z]+)*$/,
+            duplicateWords: /\b(\w+)\s+\1\b/i,
+            hasCents: /\.\d{2}\b/,
+            beverage: /(coffee|tea|juice|soda)/i
+        };
+
+        const testCases = {
+            description: {
+                title: "Description Validation",
+                pattern: "/^\\S(?:.*\\S)?$/",
+                explanation: "No leading/trailing spaces, allows internal spaces",
+                tests: [
+                    { input: "Valid description", expected: true },
+                    { input: "Coffee at café", expected: true },
+                    { input: "A", expected: true },
+                    { input: " Leading space", expected: false },
+                    { input: "Trailing space ", expected: false },
+                    { input: "  Both sides  ", expected: false },
+                    { input: "", expected: false },
+                    { input: "Multiple  internal  spaces", expected: true },
+                    { input: "Special chars @#$%", expected: true },
+                    { input: "Numbers 123 allowed", expected: true }
+                ]
+            },
+            amount: {
+                title: "Amount Validation",
+                pattern: "/^(0|[1-9]\\d*)(\\.\\d{1,2})?$/",
+                explanation: "Valid currency format with up to 2 decimal places",
+                tests: [
+                    { input: "0", expected: true },
+                    { input: "10", expected: true },
+                    { input: "10.5", expected: true },
+                    { input: "10.50", expected: true },
+                    { input: "1250.99", expected: true },
+                    { input: "01", expected: false },
+                    { input: "10.500", expected: false },
+                    { input: "-10", expected: false },
+                    { input: "10.", expected: false },
+                    { input: ".50", expected: false },
+                    { input: "10.5.5", expected: false },
+                    { input: "abc", expected: false },
+                    { input: "10,50", expected: false }
+                ]
+            },
+            date: {
+                title: "Date Validation",
+                pattern: "/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/",
+                explanation: "YYYY-MM-DD format validation",
+                tests: [
+                    { input: "2025-10-15", expected: true },
+                    { input: "2025-01-01", expected: true },
+                    { input: "2025-12-31", expected: true },
+                    { input: "2024-02-29", expected: true },
+                    { input: "2025-00-15", expected: false },
+                    { input: "2025-13-15", expected: false },
+                    { input: "2025-10-00", expected: false },
+                    { input: "2025-10-32", expected: false },
+                    { input: "25-10-15", expected: false },
+                    { input: "2025/10/15", expected: false },
+                    { input: "15-10-2025", expected: false },
+                    { input: "2025-1-5", expected: false }
+                ]
+            },
+            category: {
+                title: "Category Validation",
+                pattern: "/^[A-Za-z]+(?:[ -][A-Za-z]+)*$/",
+                explanation: "Letters only, with optional spaces or hyphens between words",
+                tests: [
+                    { input: "Food", expected: true },
+                    { input: "Books", expected: true },
+                    { input: "Student Affairs", expected: true },
+                    { input: "Course-Materials", expected: true },
+                    { input: "Health-and-Wellness", expected: true },
+                    { input: "Food123", expected: false },
+                    { input: "Food ", expected: false },
+                    { input: " Food", expected: false },
+                    { input: "Food@Home", expected: false },
+                    { input: "Food--Books", expected: false },
+                    { input: "Food  Books", expected: false },
+                    { input: "123", expected: false }
+                ]
+            },
+            duplicateWords: {
+                title: "Duplicate Words Detection (Advanced)",
+                pattern: "/\\b(\\w+)\\s+\\1\\b/i",
+                explanation: "Detects repeated words using back-reference",
+                tests: [
+                    { input: "Python textbook textbook", expected: true },
+                    { input: "The the big issue", expected: true },
+                    { input: "Coffee coffee break", expected: true },
+                    { input: "Normal description", expected: false },
+                    { input: "Coffee and coffee", expected: false },
+                    { input: "Book book book", expected: true },
+                    { input: "very very important", expected: true },
+                    { input: "Testing test", expected: false },
+                    { input: "is is working", expected: true },
+                    { input: "No duplicates here", expected: false }
+                ]
+            },
+            hasCents: {
+                title: "Has Cents Pattern",
+                pattern: "/\\.\\d{2}\\b/",
+                explanation: "Detects amounts with exactly 2 decimal places",
+                tests: [
+                    { input: "10.50", expected: true },
+                    { input: "Price is 15.99", expected: true },
+                    { input: "Cost: 100.00", expected: true },
+                    { input: "10", expected: false },
+                    { input: "10.5", expected: false },
+                    { input: "10.500", expected: false },
+                    { input: "Free", expected: false },
+                    { input: "45.75 total", expected: true },
+                    { input: "2.99 and 3.50", expected: true }
+                ]
+            },
+            beverage: {
+                title: "Beverage Keywords",
+                pattern: "/(coffee|tea|juice|soda)/i",
+                explanation: "Detects beverage-related keywords (case-insensitive)",
+                tests: [
+                    { input: "Morning coffee", expected: true },
+                    { input: "Green tea", expected: true },
+                    { input: "Orange juice", expected: true },
+                    { input: "Soda pop", expected: true },
+                    { input: "COFFEE BREAK", expected: true },
+                    { input: "Pizza lunch", expected: false },
+                    { input: "Water bottle", expected: false },
+                    { input: "Breakfast", expected: false },
+                    { input: "Coffee and tea", expected: true },
+                    { input: "cof fee", expected: false }
+                ]
+            }
+        };
+
+        function runSingleTest(pattern, input, expected) {
+            const result = pattern.test(input);
+            return result === expected;
+        }
+
+        function displayTestResults(testCategory, testData) {
+            const section = document.createElement('div');
+            section.className = 'test-section';
+            
+            section.innerHTML = `
+                <h2>${testData.title}</h2>
+                <div class="pattern-display">
+                    <strong>Pattern:</strong> ${testData.pattern}<br>
+                    <strong>Purpose:</strong> ${testData.explanation}
+                </div>
+            `;
+
+            testData.tests.forEach(test => {
+                const passed = runSingleTest(ValidationPatterns[testCategory], test.input, test.expected);
+                
+                const testCase = document.createElement('div');
+                testCase.className = 'test-case';
+                testCase.innerHTML = `
+                    <div class="test-input">"${test.input || '(empty)'}"</div>
+                    <div class="test-expected">Expected: ${test.expected ? 'PASS' : 'FAIL'}</div>
+                    <div class="test-result ${passed ? 'pass' : 'fail'}">
+                        ${passed ? '✓ PASS' : '✗ FAIL'}
+                    </div>
+                `;
+                section.appendChild(testCase);
+            });
+
+            return section;
+        }
+
+        function runAllTests() {
+            const container = document.getElementById('testResultsContainer');
+            container.innerHTML = '';
+
+            let totalTestCount = 0;
+            let passedTestCount = 0;
+
+            Object.keys(testCases).forEach(category => {
+                const testData = testCases[category];
+                const section = displayTestResults(category, testData);
+                container.appendChild(section);
+
+                testData.tests.forEach(test => {
+                    totalTestCount++;
+                    const passed = runSingleTest(ValidationPatterns[category], test.input, test.expected);
+                    if (passed) passedTestCount++;
+                });
+            });
+
+            const failedTestCount = totalTestCount - passedTestCount;
+            const successRate = ((passedTestCount / totalTestCount) * 100).toFixed(1);
+
+            document.getElementById('totalTests').textContent = totalTestCount;
+            document.getElementById('passedTests').textContent = passedTestCount;
+            document.getElementById('failedTests').textContent = failedTestCount;
+            document.getElementById('successRate').textContent = successRate + '%';
+
+            console.log(`Test Results: ${passedTestCount}/${totalTestCount} passed (${successRate}%)`);
+        }
+
+        window.addEventListener('DOMContentLoaded', runAllTests);
+    </script>
+</body>
+</html>
